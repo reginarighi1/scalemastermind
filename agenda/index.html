@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agenda tu sesión · Regina Righi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--amarillo:#FFF64F;--papel:#F6F7FC;--hondo:#E3E6F3;--tinta:#111111;--bco:#FFFFFF;--lila:#7F76D9;--rosa:#F8B6E3;--vivo:#FF1F8E}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--amarillo);color:var(--tinta);font:500 17px/1.45 "Inter Tight","Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+header{padding:clamp(24px,5vw,56px) max(6vw,18px) clamp(28px,4vw,44px);max-width:1100px;margin:0 auto}
+.marca{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:15px;margin:0 0 clamp(28px,5vw,56px)}
+.marca b{font-weight:900;font-size:22px;letter-spacing:-1px}.marca b i{font-style:normal;color:var(--vivo)}
+h1{font-weight:900;font-size:clamp(52px,10vw,112px);line-height:.95;letter-spacing:-.045em;margin:0}
+.caja{display:inline-block;background:var(--lila);color:var(--bco);border:4px solid var(--tinta);padding:0 .14em .06em;transform:rotate(-2deg);margin-top:.08em}
+.pt{color:var(--vivo)}
+.sub{margin:22px 0 0;max-width:46ch;font-size:clamp(17px,2vw,20px)}
+.sub b{font-weight:800}
+main{max-width:1100px;margin:0 auto 40px;padding:0 max(6vw,18px)}
+.card{background:linear-gradient(var(--papel),var(--papel)) padding-box;background:radial-gradient(circle at 50% 40%,var(--papel),var(--hondo));border:4px solid var(--tinta);padding:clamp(20px,4vw,44px)}
+.pasos{display:flex;gap:10px;margin:0 0 26px;padding:0;list-style:none;flex-wrap:wrap}
+.pasos li{font-size:15px;font-weight:600;padding:6px 14px;border-radius:999px;border:3px solid var(--tinta);background:var(--bco)}
+.pasos li.on{background:var(--tinta);color:var(--bco)}
+.pasos li.ok{background:var(--rosa)}
+h2{font-weight:900;font-size:clamp(34px,5.4vw,56px);line-height:1;letter-spacing:-.04em;margin:0 0 10px}
+h2::after{content:".";color:var(--vivo)}
+.nota{margin:0 0 24px;font-size:17px;max-width:56ch}
+.dias{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.dia{all:unset;cursor:pointer;display:block;background:var(--bco);border:4px solid var(--tinta);padding:20px 20px 18px;transition:transform .15s,background .15s}
+.dia:hover{background:var(--amarillo);transform:rotate(-1.5deg)}
+.dia:focus-visible,.hora:focus-visible,.btn:focus-visible,.volver:focus-visible,input:focus-visible{outline:4px solid var(--vivo);outline-offset:3px}
+.dia .sem{display:block;font-size:20px;font-weight:800}
+.dia .num{display:block;font-size:clamp(84px,11vw,128px);font-weight:900;line-height:.9;letter-spacing:-.06em;margin:10px 0 4px}
+.dia .mes{display:block;font-size:16px}
+.dia .lib{display:inline-block;white-space:nowrap;margin-top:16px;font-size:15px;font-weight:600;padding:4px 12px;border-radius:999px;border:3px solid var(--tinta)}
+.dia .lib b{font-weight:900}
+.dia[disabled]{cursor:not-allowed;opacity:.4;transform:none;background:var(--bco)}
+.horas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.hora{all:unset;cursor:pointer;background:var(--bco);border:3px solid var(--tinta);border-radius:999px;padding:12px 10px;text-align:center;font-size:21px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;min-height:44px;transition:background .15s}
+.hora small{display:block;font-size:13px;font-weight:600;letter-spacing:0;margin-top:1px}
+.hora:hover{background:var(--amarillo)}
+.vacio{padding:24px;border:4px solid var(--tinta);background:var(--rosa);font-weight:600}
+.volver{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:12px;margin:0 0 22px;font-size:17px;font-weight:800;min-height:48px}
+.volver .fl{display:grid;place-items:center;width:52px;height:52px;border-radius:999px;border:3px solid var(--tinta);background:var(--bco);font-size:28px;font-weight:900;line-height:1;transition:background .15s,transform .15s}
+.volver:hover .fl{background:var(--amarillo);transform:translateX(-3px)}
+.elegido{display:inline-flex;gap:18px;align-items:center;background:var(--rosa);border:4px solid var(--tinta);padding:14px 22px;margin:0 0 26px;transform:rotate(-1.5deg)}
+.elegido .num{font-size:64px;font-weight:900;line-height:.9;letter-spacing:-.05em}
+.elegido .num em{font-style:normal;color:var(--vivo)}
+.elegido strong{font-weight:800}
+form{display:grid;gap:18px;max-width:480px}
+label{display:grid;gap:6px;font-weight:800;font-size:17px}
+label span{font-weight:500;font-size:14px}
+input{font:inherit;font-weight:500;font-size:17px;color:var(--tinta);border:3px solid var(--tinta);border-radius:0;padding:12px 14px;min-height:52px;background:var(--bco)}
+.btn{all:unset;cursor:pointer;text-align:center;background:var(--tinta);color:var(--bco);font-weight:900;font-size:20px;letter-spacing:-.01em;padding:16px 24px;min-height:44px;border:4px solid var(--tinta)}
+.btn:hover{background:var(--lila)}
+.btn[aria-busy=true]{opacity:.6;pointer-events:none}
+.err{color:#b00052;font-weight:600;font-size:15px;min-height:1em;margin:0}
+.listo{padding:6px 0}
+.check{width:96px;height:96px;display:block;margin:0 0 18px}
+.check circle{fill:var(--bco);stroke:var(--vivo);stroke-width:6}.check path{fill:none;stroke:var(--tinta);stroke-width:7;stroke-linecap:square;stroke-dasharray:60;stroke-dashoffset:60;animation:tr .5s .15s ease-out forwards}
+@keyframes tr{to{stroke-dashoffset:0}}
+.boleto{margin:24px 0 0;max-width:440px;background:var(--amarillo);border:4px solid var(--tinta);padding:22px 26px;transform:rotate(-1.5deg)}
+.boleto .f{font-size:20px;font-weight:800}
+.boleto .h{font-size:clamp(56px,9vw,84px);font-weight:900;line-height:.95;letter-spacing:-.05em;margin:8px 0}
+.boleto .h small{font-size:.4em;letter-spacing:-.02em}.boleto .h{white-space:nowrap}.boleto .n{font-size:15px}
+.boleto #quien{font-weight:800;margin-top:6px}
+.pie{font-size:15px;font-weight:600;margin-top:22px}
+.cargando{font-size:17px;font-weight:600}
+.demo{font-size:13px;margin:18px 0 0}
+@media(max-width:600px){.dias{grid-template-columns:minmax(0,1fr);gap:14px}.dia{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:18px;row-gap:2px;align-items:center;padding:14px 18px}.dia .num{grid-column:1;grid-row:1/4;font-size:68px;margin:0}.dia .sem{grid-column:2;grid-row:1}.dia .mes{grid-column:2;grid-row:2;font-size:15px}.dia .lib{grid-column:2;grid-row:3;justify-self:start;margin:6px 0 0}.horas{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.check path{stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<header>
+  <p class="marca"><b>R<i>.</i></b><span>regina righi · adama®</span></p>
+  <h1>agenda tu<br><span class="caja">sesión</span><span class="pt">.</span></h1>
+  <p class="sub">Elige el día y la hora que mejor te acomoden. Cada sesión dura <b>20 minutos</b>, en hora del centro de México.</p>
+</header>
+<main>
+  <div class="card" id="app" aria-live="polite"><p class="cargando">Cargando horarios disponibles…</p></div>
+  <p class="pie">Si necesitas cambiar tu horario, escríbele al equipo por WhatsApp.</p>
+</main>
+<script>
+{
+const BLOQUES = { '2026-12-14': [660, 840], '2026-12-16': [1020, 1200], '2026-12-18': [660, 840] };   // minutos CDMX: 11–14, 17–20, 11–14
+const FECHAS = Object.keys(BLOQUES);
+const horasDe = f => { const o = []; for (let m = BLOQUES[f][0]; m + 20 <= BLOQUES[f][1]; m += 20) o.push(String(Math.floor(m/60)).padStart(2,'0') + ':' + String(m%60).padStart(2,'0')); return o; };
+const SEM = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const app = document.getElementById('app');
+const esGoogle = typeof google !== 'undefined' && google.script && google.script.run;
+const demo = { ocupados: ['2026-12-18_11:00'], wa: {} };
+const tz = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) { return ''; } })();
+let ocupados = [], dia = null, hora = null;
+
+const fechaObj = (f, h = '12:00') => new Date(f + 'T' + h + ':00-06:00');
+const nomDia = f => SEM[fechaObj(f).getUTCDay()];
+const numDia = f => Number(f.slice(8));
+const fmt12 = h => { let [H, M] = h.split(':').map(Number); const s = H < 12 ? 'a. m.' : 'p. m.'; H = H % 12 || 12; return H + ':' + String(M).padStart(2,'0') + ' ' + s; };
+const local = (f, h) => {
+  if (!tz || tz === 'America/Mexico_City') return '';
+  try {
+    const d = fechaObj(f, h);
+    const l = d.toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit', timeZone: tz });
+    const c = d.toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Mexico_City' });
+    return l === c ? '' : l;
+  } catch (e) { return ''; }
+};
+const libres = f => horasDe(f).filter(h => !ocupados.includes(f + '_' + h));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const API = 'https://script.google.com/macros/s/AKfycbzJ2VmxkELEIFGsFa3QNKLBCCJ0gdqoE9C7tb8dZANDeYUXhyh4qvUT3QHjkTCZVJ55/exec';
+const enLinea = /^https?:$/.test(location.protocol);
+function llamar(fn, arg) {
+  if (!esGoogle && enLinea) {
+    const q = new URLSearchParams(fn === 'getOcupados' ? { accion: 'ocupados' } : Object.assign({ accion: 'reservar' }, arg));
+    return fetch(API + '?' + q.toString(), { credentials: 'omit' }).then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.json(); });
+  }
+  return new Promise((ok, mal) => {
+    if (esGoogle) return google.script.run.withSuccessHandler(ok).withFailureHandler(mal)[fn](arg);
+    setTimeout(() => {
+      if (fn === 'getOcupados') return ok(demo.ocupados.slice());
+      const clave = arg.fecha + '_' + arg.hora, wa = String(arg.whatsapp).replace(/\D/g,'');
+      if (demo.wa[wa]) return ok({ ok: false, motivo: 'repetido', clave: demo.wa[wa], ocupados: demo.ocupados.slice() });
+      if (demo.ocupados.includes(clave)) return ok({ ok: false, motivo: 'tomado', ocupados: demo.ocupados.slice() });
+      demo.ocupados.push(clave); demo.wa[wa] = clave; ok({ ok: true, orden: demo.ocupados.length, clave });
+    }, 400);
+  });
+}
+
+function pasos(n) {
+  const t = ['Día', 'Hora', 'Tus datos'];
+  return '<ol class="pasos">' + t.map((x, i) => '<li class="' + (i + 1 === n ? 'on' : i + 1 < n ? 'ok' : '') + '">' + (i + 1) + '. ' + x + '</li>').join('') + '</ol>';
+}
+
+function vistaDias(aviso) {
+  dia = null; hora = null;
+  app.innerHTML = pasos(1) + '<h2>elige tu día</h2><p class="nota">' + (aviso ? esc(aviso) : 'Toca el día que te convenga para ver sus horarios.') + '</p><div class="dias">' +
+    FECHAS.map(f => { const n = libres(f).length; return '<button class="dia" data-f="' + f + '"' + (n ? '' : ' disabled') + '><span class="sem">' + nomDia(f) + '</span><span class="num">' + numDia(f) + '</span><span class="mes">de diciembre</span><span class="lib">' + (n ? '<b>' + n + '</b> de ' + horasDe(f).length + ' libres' : 'Completo') + '</span></button>'; }).join('') +
+    '</div>' + (esGoogle || enLinea ? '' : '<p class="demo">Vista de prueba: aquí no se guarda nada.</p>');
+  app.querySelectorAll('.dia').forEach(b => b.onclick = () => { dia = b.dataset.f; vistaHoras(); });
+}
+
+function vistaHoras(aviso) {
+  const ls = libres(dia);
+  app.innerHTML = pasos(2) + '<button class="volver" aria-label="Regresar a elegir el día"><span class="fl" aria-hidden="true">←</span>regresar</button><h2>' + nomDia(dia) + ' ' + numDia(dia) + ' dic</h2><p class="nota">' +
+    (aviso ? esc(aviso) : 'Estos son los horarios que siguen libres.' + (tz && tz !== 'America/Mexico_City' ? ' Abajo de cada hora va su equivalente en tu país.' : '')) + '</p>' +
+    (ls.length ? '<div class="horas">' + ls.map(h => { const l = local(dia, h); return '<button class="hora" data-h="' + h + '">' + fmt12(h) + (l ? '<small>' + esc(l) + ' tu hora</small>' : '') + '</button>'; }).join('') + '</div>'
+      : '<div class="vacio">Este día ya se llenó. Elige otro, por favor.</div>');
+  app.querySelector('.volver').onclick = () => vistaDias();
+  app.querySelectorAll('.hora').forEach(b => b.onclick = () => { hora = b.dataset.h; vistaDatos(); });
+}
+
+function vistaDatos() {
+  const l = local(dia, hora);
+  app.innerHTML = pasos(3) + '<button class="volver" aria-label="Regresar a elegir la hora"><span class="fl" aria-hidden="true">←</span>regresar</button><div class="elegido"><div class="num">' + numDia(dia) + '<em>.</em></div><div><strong>' + nomDia(dia) + ' de diciembre</strong><br>' + fmt12(hora) + ' (CDMX)' + (l ? ' · ' + esc(l) + ' tu hora' : '') + '</div></div>' +
+    '<h2>tus datos</h2><p class="nota">Solo necesitamos esto para confirmar tu lugar.</p>' +
+    '<form novalidate><label for="nombre">Nombre completo<input id="nombre" name="nombre" autocomplete="name" required maxlength="80"></label>' +
+    '<label for="wa">WhatsApp <span>Con código de país, por ejemplo +52 55 1234 5678</span><input id="wa" name="wa" type="tel" inputmode="tel" autocomplete="tel" required placeholder="+52"></label>' +
+    '<p class="err" id="err"></p><button class="btn" type="submit">Confirmar mi horario</button></form>';
+  app.querySelector('.volver').onclick = () => vistaHoras();
+  const form = app.querySelector('form'), err = app.querySelector('#err'), btn = form.querySelector('.btn');
+  form.nombre.focus();
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const nombre = form.nombre.value.trim(), whatsapp = form.wa.value.trim(), dig = whatsapp.replace(/\D/g,'');
+    if (nombre.length < 2) { err.textContent = 'Escribe tu nombre, por favor.'; return form.nombre.focus(); }
+    if (dig.length < 10 || dig.length > 15) { err.textContent = 'Revisa tu WhatsApp: escríbelo con código de país (ej. +52 55 1234 5678).'; return form.wa.focus(); }
+    err.textContent = ''; btn.setAttribute('aria-busy', 'true'); btn.textContent = 'Apartando tu lugar…';
+    try {
+      const r = await llamar('reservar', { fecha: dia, hora, nombre, whatsapp });
+      if (r && r.ok) return vistaListo(nombre);
+      if (r && r.ocupados) ocupados = r.ocupados;
+      if (r && r.motivo === 'tomado') return vistaHoras('Alguien acaba de tomar ese horario justo antes que tú. Elige otro, por favor.');
+      if (r && r.motivo === 'repetido') { const [f, h] = r.clave.split('_'); err.textContent = 'Este WhatsApp ya tiene un horario: ' + nomDia(f) + ' ' + numDia(f) + ' de diciembre a las ' + fmt12(h) + '. Si quieres cambiarlo, escríbele al equipo.'; }
+      else err.textContent = 'Revisa tus datos e inténtalo de nuevo.';
+    } catch (x) { err.textContent = 'No pudimos guardar tu horario. Revisa tu conexión e inténtalo de nuevo.'; }
+    btn.removeAttribute('aria-busy'); btn.textContent = 'Confirmar mi horario';
+  };
+}
+
+function vistaListo(nombre) {
+  const l = local(dia, hora);
+  app.innerHTML = '<div class="listo"><svg class="check" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="38"/><path d="M26 43l11 11 21-23"/></svg><h2>listo, tu lugar está apartado</h2><p class="nota">Toma captura de pantalla para que no se te olvide.</p>' +
+    '<div class="boleto"><div class="f">' + nomDia(dia) + ' ' + numDia(dia) + ' de diciembre</div><div class="h">' + fmt12(hora).replace(/ (a|p)\. m\.$/, '<small> $1. m.</small>') + '</div><div class="n">Hora del centro de México' + (l ? ' · ' + esc(l) + ' en tu país' : '') + '</div><div class="n" id="quien"></div></div></div>';
+  app.querySelector('#quien').textContent = nombre;
+}
+
+llamar('getOcupados').then(o => { ocupados = Array.isArray(o) ? o.map(String) : []; vistaDias(); })
+  .catch(() => { app.innerHTML = '<p class="err">No pudimos cargar los horarios. Recarga la página en un momento.</p>'; });
+}
+</script>
+</body>
+</html>
